@@ -153,6 +153,11 @@ export default function LoginPage() {
           <p className="caption" style={{ textAlign: "center" }}>
             <Link to="/onboard">Set up a workspace</Link>
           </p>
+          <p className="caption" style={{ textAlign: "center" }}>
+            <a href="https://mern-project-nu-nine.vercel.app/privacy.html" target="_blank" rel="noreferrer">
+              Privacy policy
+            </a>
+          </p>
         </form>
       </div>
     </main>
