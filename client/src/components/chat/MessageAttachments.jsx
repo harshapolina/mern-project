@@ -10,12 +10,8 @@ function formatSize(bytes) {
   return `${mb >= 10 ? Math.round(mb) : mb.toFixed(1)} MB`;
 }
 
-function fileUrl(conversationId, messageId, fileId) {
-  return `/conversations/${conversationId}/messages/${messageId}/attachments/${fileId}`;
-}
-
-async function fetchFile(conversationId, messageId, fileId) {
-  const response = await api.get(fileUrl(conversationId, messageId, fileId), { responseType: "blob" });
+async function fetchFile(basePath, fileId) {
+  const response = await api.get(`${basePath}/attachments/${fileId}`, { responseType: "blob" });
   const blob = response.data;
   const contentType = String(response.headers?.["content-type"] || blob?.type || "");
   // Axios blob responses can hide JSON API errors (e.g. legacy R2 STORAGE_NOT_CONFIGURED).
@@ -35,7 +31,7 @@ async function fetchFile(conversationId, messageId, fileId) {
   return blob;
 }
 
-function ChatImage({ conversationId, messageId, file }) {
+function ChatImage({ basePath, file }) {
   const [url, setUrl] = useState("");
   const [failed, setFailed] = useState("");
 
@@ -43,7 +39,7 @@ function ChatImage({ conversationId, messageId, file }) {
     let objectUrl = "";
     let cancelled = false;
     setFailed("");
-    fetchFile(conversationId, messageId, file.id)
+    fetchFile(basePath, file.id)
       .then((blob) => {
         if (cancelled) return;
         objectUrl = URL.createObjectURL(blob);
@@ -58,14 +54,14 @@ function ChatImage({ conversationId, messageId, file }) {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [conversationId, messageId, file.id]);
+  }, [basePath, file.id]);
 
   if (failed) return <p className="msg-muted">{failed}</p>;
   if (!url) return <p className="msg-muted">Loading image…</p>;
   return <img className="msg-attachment-image" src={url} alt={file.fileName} />;
 }
 
-function FileCard({ conversationId, messageId, file }) {
+function FileCard({ basePath, file }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -73,7 +69,7 @@ function FileCard({ conversationId, messageId, file }) {
     setBusy(true);
     setFailed(false);
     try {
-      const blob = await fetchFile(conversationId, messageId, file.id);
+      const blob = await fetchFile(basePath, file.id);
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = objectUrl;
@@ -105,14 +101,15 @@ function FileCard({ conversationId, messageId, file }) {
   );
 }
 
-export default function MessageAttachments({ conversationId, messageId, files }) {
+/** @param {{ basePath: string, files?: object[] }} props basePath is the API path that owns the files. */
+export default function MessageAttachments({ basePath, files }) {
   if (!files?.length) return null;
   return (
     <div className="msg-attachments">
       {files.map((file) => (
         String(file.mimeType || "").startsWith("image/")
-          ? <ChatImage key={file.id} conversationId={conversationId} messageId={messageId} file={file} />
-          : <FileCard key={file.id} conversationId={conversationId} messageId={messageId} file={file} />
+          ? <ChatImage key={file.id} basePath={basePath} file={file} />
+          : <FileCard key={file.id} basePath={basePath} file={file} />
       ))}
     </div>
   );

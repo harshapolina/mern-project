@@ -25,6 +25,8 @@ import { getConversationModel } from "../models/Conversation.js";
 import { getConversationMemberModel } from "../models/ConversationMember.js";
 import { getMessageModel } from "../models/Message.js";
 import { getChatFileModel } from "../models/ChatFile.js";
+import { getChatBlockModel } from "../models/ChatBlock.js";
+import { getChatReportModel } from "../models/ChatReport.js";
 import { getAnnouncementModel } from "../models/Announcement.js";
 import { getAnnouncementReadModel } from "../models/AnnouncementRead.js";
 import { getLeaveBackupProposalModel } from "../models/LeaveBackupProposal.js";
@@ -547,6 +549,8 @@ export async function getCompanyModels(company, { provision = false } = {}) {
     ConversationMember: getConversationMemberModel(connection),
     Message: getMessageModel(connection),
     ChatFile: getChatFileModel(connection),
+    ChatBlock: getChatBlockModel(connection),
+    ChatReport: getChatReportModel(connection),
     Announcement: getAnnouncementModel(connection),
     AnnouncementRead: getAnnouncementReadModel(connection),
     LeaveBackupProposal: getLeaveBackupProposalModel(connection),

@@ -5,6 +5,7 @@ import { NOTIFICATION_TYPES } from "../models/Notification.js";
 import { USER_ROLES } from "../models/User.js";
 import { MESSAGE_BODY_MAX } from "../models/Message.js";
 import { linkMessageAttachments, prepareMessageAttachments, publicAttachments, releaseMessageAttachments } from "./chatAttachmentService.js";
+import { assertConversationNotBlocked, assertNotBlocked, blockStateBetween } from "./chatBlockService.js";
 import { HttpError } from "../utils/httpError.js";
 import { isStrictObjectId } from "./reportingManagerService.js";
 
@@ -508,6 +509,7 @@ export async function openDirectConversation(req) {
   if (existing) {
     return getConversation(req, existing._id);
   }
+  await assertNotBlocked(models, user._id, participantUserId);
 
   try {
     const created = await models.Conversation.create({
@@ -760,10 +762,13 @@ export async function getConversation(req, conversationId) {
     };
   }
   const peer = await peerFor(models, conversation, user._id);
+  const block = peer ? await blockStateBetween(models, user._id, peer.userId) : null;
   return {
     id: String(conversation._id),
     type: conversation.type,
     peer,
+    blockedByMe: Boolean(block?.blockedByMe),
+    canMessage: !block?.blocked,
     lastMessageAt: conversation.lastMessageAt,
     createdAt: conversation.createdAt,
   };
@@ -1131,6 +1136,7 @@ export async function sendMessage(req, conversationId) {
   assertObjectId(conversationId, "Conversation not found");
   const { user, models } = req.auth;
   const member = await requireActiveMember(models, conversationId, user._id);
+  await assertConversationNotBlocked(models, conversationId, user._id);
 
   const body = typeof req.body?.body === "string" ? req.body.body.trim() : "";
   if (body.length > MESSAGE_BODY_MAX) {
@@ -1253,7 +1259,7 @@ async function loadOwnMessage(req, conversationId, messageId) {
   return { message, member, models, user };
 }
 
-async function syncUnreadNotificationPreview(models, conversationId) {
+export async function syncUnreadNotificationPreview(models, conversationId) {
   if (!models.Notification) return;
   const notes = await models.Notification.find({
     type: NOTIFICATION_TYPES.MESSAGE,
@@ -1280,7 +1286,8 @@ async function syncUnreadNotificationPreview(models, conversationId) {
 }
 
 export async function editMessage(req, conversationId, messageId) {
-  const { message, member, models } = await loadOwnMessage(req, conversationId, messageId);
+  const { message, member, models, user } = await loadOwnMessage(req, conversationId, messageId);
+  await assertConversationNotBlocked(models, conversationId, user._id);
   if (message.deletedAt) throw new HttpError(400, "This message was deleted.");
   const body = typeof req.body?.body === "string" ? req.body.body.trim() : "";
   if (body.length > MESSAGE_BODY_MAX) {

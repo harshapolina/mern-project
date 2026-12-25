@@ -200,6 +200,8 @@ describe("F43/F44 index matcher correctness", () => {
       "announcements",
       "announcementReads",
       "chat_files",
+      "chat_blocks",
+      "chat_reports",
       "designations",
       "authTokens",
       "audit_logs",

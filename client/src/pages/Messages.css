@@ -3,6 +3,10 @@
   color: var(--ink, #131a15);
 }
 
+.msg-page a.btn-secondary {
+  text-decoration: none;
+}
+
 .msg-shell {
   display: grid;
   grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);

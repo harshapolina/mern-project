@@ -53,6 +53,7 @@ const ColleagueProfilePage = lazy(() => import("./pages/ColleagueProfilePage"));
 const CompanyHrManagement = lazy(() => import("./pages/CompanyHrManagement"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
 const MessagesPage = lazy(() => import("./pages/MessagesPage"));
+const ChatReportsPage = lazy(() => import("./pages/ChatReportsPage"));
 const PlatformLogin = lazy(() => import("./pages/platform/PlatformLogin"));
 const PlatformMfaSetup = lazy(() => import("./pages/platform/PlatformMfaSetup"));
 const PlatformMfaVerify = lazy(() => import("./pages/platform/PlatformMfaVerify"));
@@ -174,6 +175,7 @@ function App() {
           <Route path="/admin/impact-points" element={<Portal><AdminImpactPoints /></Portal>} />
           <Route path="/admin/reports" element={<Portal><AdminReports /></Portal>} />
           <Route path="/admin/messages" element={<Portal><MessagesPage /></Portal>} />
+          <Route path="/admin/messages/reports" element={<Portal><ChatReportsPage /></Portal>} />
           <Route
             path="/admin/hr-management"
             element={

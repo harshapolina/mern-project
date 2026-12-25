@@ -12,6 +12,7 @@ export const chatKeys = {
   messages: (id) => ["chat", "messages", id],
   members: (id) => ["chat", "members", id],
   unread: () => ["chat", "unread"],
+  blocks: () => ["chat", "blocks"],
   directory: (search) => ["chat", "directory", search],
 };
 

@@ -115,7 +115,7 @@ describe("F73 LiveTrackingSession single-ACTIVE invariant", () => {
   }
 
   it("declares unique partial ACTIVE index in schema (no TTL)", () => {
-    assert.equal(TENANT_INDEX_SCHEMA_VERSION, 5);
+    assert.equal(TENANT_INDEX_SCHEMA_VERSION, 6);
     const expected = expectedIndexesFromSchema(models.LiveTrackingSession.schema);
     const uniq = expected.find(
       (e) => e.name === ACTIVE_EMPLOYEE_UNIQUE_INDEX.name

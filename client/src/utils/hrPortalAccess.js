@@ -181,6 +181,7 @@ export function platformModuleForAdminPath(pathname = "", search = "") {
 export function permissionForAdminPath(pathname = "", search = "") {
   const path = String(pathname || "");
   if (path === "/admin/hr-management" || path.startsWith("/admin/hr-management/")) return null;
+  if (path === "/admin/messages/reports") return "chat.moderate";
   if (path === "/admin/messages" || path.startsWith("/admin/messages/")) return null;
   if (/^\/admin\/employees\/[^/]+\/edit\/?$/.test(path)) return "people.edit";
   if (path === "/admin" || path.startsWith("/admin/employees")) return "people.view";

@@ -112,6 +112,9 @@ function adaptPathForRolePlatform(pathname, searchParams, role, platform) {
   const kind = portalKind(role);
   const params = new URLSearchParams(searchParams?.toString?.() || "");
 
+  // Chat reports are reviewed on the web only. Mobile would read "reports" as a conversation id.
+  if (platform === "mobile" && path === "/admin/messages/reports") path = "/admin/messages";
+
   // Company-admin mobile has no /admin module shell — keep messages, else home.
   if (kind === "company" && platform === "mobile") {
     if (path === "/admin/messages" || path.startsWith("/admin/messages/")) {

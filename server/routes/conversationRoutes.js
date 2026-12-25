@@ -1,7 +1,9 @@
 import { Router } from "express";
 import {
+  deleteBlock,
   deleteGroupAdmin,
   deleteGroupMember,
+  getBlocks,
   getConversationById,
   getConversations,
   getDirectory,
@@ -12,10 +14,14 @@ import {
   getMessages,
   getMessagesAround,
   getMessageSearch,
+  getReportAttachment,
+  getReports,
   getUnreadCount,
   patchMessage,
   patchGroup,
+  patchReport,
   postAttachment,
+  postBlock,
   postConversation,
   postGroup,
   postGroupAdmin,
@@ -23,11 +29,12 @@ import {
   postLeaveGroup,
   postMessage,
   postRead,
+  postReport,
   postTransferAdmin,
   removeMessage,
 } from "../controllers/conversationController.js";
 import { authenticate } from "../middleware/authenticate.js";
-import { requireEntitledModule } from "../middleware/hrAccessEnforcement.js";
+import { loadHrAccessContext, requireEntitledModule } from "../middleware/hrAccessEnforcement.js";
 
 const router = Router();
 
@@ -36,6 +43,13 @@ router.use(authenticate, requireEntitledModule("chat"));
 router.get("/directory", getDirectory);
 router.get("/search", getMessageSearch);
 router.get("/unread-count", getUnreadCount);
+router.get("/blocks", getBlocks);
+router.post("/blocks", postBlock);
+router.delete("/blocks/:userId", deleteBlock);
+router.post("/reports", postReport);
+router.get("/reports", loadHrAccessContext, getReports);
+router.get("/reports/:reportId/attachments/:fileId", loadHrAccessContext, getReportAttachment);
+router.patch("/reports/:reportId", loadHrAccessContext, patchReport);
 router.get("/", getConversations);
 router.post("/groups", postGroup);
 router.post("/", postConversation);

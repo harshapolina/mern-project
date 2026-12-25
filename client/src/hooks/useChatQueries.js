@@ -66,6 +66,22 @@ export function useGroupMembersQuery(conversationId, enabled = false) {
   });
 }
 
+export const CHAT_REPORT_PAGE_SIZE = 20;
+
+export function useChatReportsQuery({ status, offset }, options = {}) {
+  return useQuery({
+    queryKey: qk.chatReports({ status, offset }),
+    queryFn: async () => {
+      const res = await api.get("/conversations/reports", {
+        params: { status, offset, limit: CHAT_REPORT_PAGE_SIZE },
+      });
+      return res.data;
+    },
+    staleTime: 15_000,
+    ...options,
+  });
+}
+
 export function useChatUnreadQuery(options = {}) {
   return useQuery({
     queryKey: qk.chatUnread(),

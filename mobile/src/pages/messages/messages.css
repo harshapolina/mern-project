@@ -465,3 +465,53 @@
 .app-shell.is-chat-thread .app-body {
   padding-bottom: 0;
 }
+
+.msg-reasons {
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+
+.msg-reasons legend {
+  padding: 0;
+  font-weight: 650;
+}
+
+.msg-reasons label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.msg-reasons input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--g-700);
+}
+
+.msg-blocked-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.msg-blocked-note p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.msg-blocked-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.msg-blocked-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+}

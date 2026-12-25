@@ -262,3 +262,13 @@ test("employee deep links and nav respect company module entitlements", () => {
   assert.equal(employeeLocationAllowed(emp, payrollOff, "/app/payslips"), false);
   assert.equal(firstAccessibleEmployeePath(payrollOff, "/app/payslips"), "/app/dashboard");
 });
+
+test("chat reports need the chat.moderate permission and the chat module", () => {
+  const path = "/admin/messages/reports";
+  const hr = (permissions) => ({ role: "HR_ADMIN", hrAccess: { permissions } });
+  assert.equal(adminLocationAllowed(hr(["chat.moderate"]), companyWith(), path), true);
+  assert.equal(adminLocationAllowed(hr(["people.view"]), companyWith(), path), false);
+  assert.equal(adminLocationAllowed({ role: "COMPANY_ADMIN" }, companyWith(), path), true);
+  assert.equal(adminLocationAllowed({ role: "COMPANY_ADMIN" }, companyWith({ chat: false }), path), false);
+  assert.equal(adminLocationAllowed({ role: "EMPLOYEE" }, companyWith(), path), false);
+});

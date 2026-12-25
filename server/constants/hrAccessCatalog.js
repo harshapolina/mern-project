@@ -143,6 +143,17 @@ export const HR_ACCESS_MODULES = Object.freeze([
       },
     ],
   },
+  {
+    key: "chat",
+    label: "Team Chat",
+    actions: [
+      {
+        key: "moderate",
+        label: "Review reports",
+        description: "See chat messages and people that employees report, and remove reported messages",
+      },
+    ],
+  },
 ]);
 
 const permissionKeySet = new Set();

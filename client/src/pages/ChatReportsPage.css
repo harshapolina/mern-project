@@ -1,0 +1,63 @@
+.chat-reports {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 0;
+}
+
+.chat-report {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: var(--card, #fff);
+  border: 1px solid var(--hair, #e6ede8);
+  border-radius: var(--r-lg, 16px);
+}
+
+.chat-report header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.chat-report h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.chat-report p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.chat-report blockquote {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  background: #f7faf8;
+  border-radius: 12px;
+  white-space: pre-wrap;
+}
+
+.chat-report blockquote footer,
+.chat-report-help {
+  color: var(--muted, #646d67);
+  font-size: 13px;
+}
+
+.chat-report-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.chat-report-pages {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}

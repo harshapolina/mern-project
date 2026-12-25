@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Megaphone, MessageSquarePlus, Search, X } from "lucide-react";
+import { Ban, Megaphone, MessageSquarePlus, Search, X } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ProfileAvatar from "../../components/ProfileAvatar";
 import { ErrorState, Skeleton } from "../../components/EmptyState";
@@ -15,6 +15,7 @@ import {
   audienceLabelFor,
   timingPrefix,
 } from "../../utils/announcementDisplay";
+import { BlockedPeopleModal } from "./ChatSafety";
 import "./messages.css";
 
 function conversationTitle(item) {
@@ -171,6 +172,7 @@ export default function MessagesListPage({ basePath }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [listQuery, setListQuery] = useState("");
   const [directoryOpen, setDirectoryOpen] = useState(false);
+  const [blockedOpen, setBlockedOpen] = useState(false);
 
   const view = (searchParams.get("view") || "").toLowerCase();
   const showAnnouncements = view === "announcements";
@@ -262,6 +264,16 @@ export default function MessagesListPage({ basePath }) {
     <div className="msg-list-page">
       <div className="msg-list-header">
         <h1>{showAnnouncements ? "Announcements" : "Messages"}</h1>
+        {!showAnnouncements ? (
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Blocked people"
+            onClick={() => setBlockedOpen(true)}
+          >
+            <Ban size={20} />
+          </button>
+        ) : null}
         {!showAnnouncements ? (
           <button
             type="button"
@@ -455,6 +467,7 @@ export default function MessagesListPage({ basePath }) {
             onPick={startChat}
             selfId={user?._id || user?.id}
           />
+          <BlockedPeopleModal open={blockedOpen} onClose={() => setBlockedOpen(false)} />
         </>
       )}
     </div>

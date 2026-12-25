@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ImagePlus, Info, MessageSquarePlus, MoreHorizontal, Paperclip, Search, Send, Users, X } from "lucide-react";
 import AnnouncementsPane from "../components/chat/AnnouncementsPane";
@@ -9,11 +9,12 @@ import AppHeader from "../components/AppHeader";
 import AppModal from "../components/AppModal";
 import SegmentedTabs from "../components/SegmentedTabs";
 import { useAuth } from "../context/AuthContext";
-import { useChatMessagesQuery, useConversationsQuery, useGroupMembersQuery } from "../hooks/useChatQueries";
+import { useChatMessagesQuery, useChatReportsQuery, useConversationsQuery, useGroupMembersQuery } from "../hooks/useChatQueries";
 import { qk } from "../lib/queryKeys";
 import api from "../services/api";
 import AuthedAvatar from "../components/AuthedAvatar";
 import { initialsFromName } from "../utils/employeeAvatar";
+import { hrPortalAllows } from "../utils/hrPortalAccess";
 import "./Messages.css";
 
 /** F86 — debounce directory search so typing does not hit /conversations/directory every keystroke. */
@@ -121,7 +122,9 @@ async function refreshChat(queryClient, conversationId) {
 }
 
 export default function MessagesPage() {
-  const { user } = useAuth();
+  const { user, company } = useAuth();
+  const canReviewReports = hrPortalAllows(user, company, "chat.moderate");
+  const openReports = useChatReportsQuery({ status: "OPEN", offset: 0 }, { enabled: canReviewReports }).data?.openCount || 0;
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const selectedId = params.get("c") || "";
@@ -585,7 +588,13 @@ export default function MessagesPage() {
 
   return (
     <main className="container-wide msg-page">
-      <AppHeader title="Messages" subtitle="Talk with people in your company." />
+      <AppHeader title="Messages" subtitle="Talk with people in your company.">
+        {canReviewReports ? (
+          <Link className="btn-secondary" to="/admin/messages/reports">
+            Chat reports{openReports ? ` (${openReports})` : ""}
+          </Link>
+        ) : null}
+      </AppHeader>
       {error ? <p className="msg-banner" role="alert">{error}</p> : null}
       <SegmentedTabs
         className="msg-channels-tabs"
@@ -784,7 +793,7 @@ export default function MessagesPage() {
                             {message.deleted ? <p>This message was deleted</p> : null}
                             {!message.deleted && message.body ? <p>{message.body}</p> : null}
                             {!message.deleted ? (
-                              <MessageAttachments conversationId={selectedId} messageId={message.id} files={message.attachments} />
+                              <MessageAttachments basePath={`/conversations/${selectedId}/messages/${message.id}`} files={message.attachments} />
                             ) : null}
                             <time dateTime={message.createdAt} title={fullDateTime(message.createdAt)}>
                               {message.deleted ? `${formatDay(message.createdAt)} · ` : ""}

@@ -3,6 +3,7 @@ import { CONVERSATION_TYPES, GROUP_DESCRIPTION_MAX, GROUP_NAME_MAX } from "../mo
 import { EMPLOYEE_STATUSES } from "../models/Employee.js";
 import { saveChatImageFile } from "./documentStorage.js";
 import { connectionSupportsTransactions } from "./onboardingEmployeeService.js";
+import { assertNotBlocked } from "./chatBlockService.js";
 import {
   assertMessagingTarget,
   assertObjectId,
@@ -182,6 +183,8 @@ export async function createGroup(req) {
   }
   for (const participantUserId of requested) {
     await assertMessagingTarget(models, user._id, participantUserId);
+    // Otherwise a two-person group would get around a block.
+    await assertNotBlocked(models, user._id, participantUserId);
   }
   const image = await optionalImage(company, req.body?.image);
   const now = new Date();
@@ -279,6 +282,7 @@ export async function addGroupMembers(req, conversationId) {
   const plans = [];
   for (const participantUserId of requested) {
     await assertMessagingTarget(models, user._id, participantUserId);
+    await assertNotBlocked(models, user._id, participantUserId);
     const existing = await models.ConversationMember.findOne({
       conversationId: conversation._id,
       userId: participantUserId,

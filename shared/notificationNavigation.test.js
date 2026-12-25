@@ -332,3 +332,11 @@ test("activateNotification does not re-mark already read items", async () => {
   );
   assert.equal(marked, false);
 });
+
+test("chat report notice opens the review page on desktop and the chat list on mobile", () => {
+  const notice = { id: "n1", type: "SYSTEM", link: "/admin/messages/reports", metadata: { chatReportId: "r1" } };
+  const to = (role, platform) => resolveNotificationNavigation(notice, { role, platform }).to;
+  assert.equal(to("HR_ADMIN", "desktop"), "/admin/messages/reports");
+  assert.equal(to("HR_ADMIN", "mobile"), "/admin/messages");
+  assert.equal(to("COMPANY_ADMIN", "mobile"), "/company/messages");
+});

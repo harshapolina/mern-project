@@ -38,6 +38,8 @@ import { getMessageModel } from "../models/Message.js";
 import { getRemoteWorkRequestModel } from "../models/RemoteWorkRequest.js";
 import { getLocationExceptionModel } from "../models/LocationException.js";
 import { getChatFileModel } from "../models/ChatFile.js";
+import { getChatBlockModel } from "../models/ChatBlock.js";
+import { getChatReportModel } from "../models/ChatReport.js";
 import { getAnnouncementModel } from "../models/Announcement.js";
 import { getAnnouncementReadModel } from "../models/AnnouncementRead.js";
 import { getDesignationModel } from "../models/Designation.js";
@@ -617,6 +619,8 @@ export async function provisionTenantDatabase(company, connection) {
     "remote_work_requests",
     "location_exceptions",
     "chat_files",
+    "chat_blocks",
+    "chat_reports",
     "announcements",
     "announcementReads",
     "designations",
@@ -682,6 +686,16 @@ export async function provisionTenantDatabase(company, connection) {
     outcome,
     getChatFileModel(conn),
     "chat_files: conversationId+uploadedBy+messageId, messageId"
+  );
+  await createIndexesTracked(
+    outcome,
+    getChatBlockModel(conn),
+    "chat_blocks: unique (blockerUserId, blockedUserId), blockedUserId"
+  );
+  await createIndexesTracked(
+    outcome,
+    getChatReportModel(conn),
+    "chat_reports: partial unique (reporterUserId, targetKey) while OPEN, status+createdAt, messageId"
   );
   await createIndexesTracked(
     outcome,

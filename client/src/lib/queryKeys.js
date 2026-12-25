@@ -38,6 +38,7 @@ export const qk = {
   chatMessages: (id) => ["chat", "messages", id],
   chatDirectory: (search) => ["chat", "directory", search],
   chatUnread: () => ["chat", "unread"],
+  chatReports: (filters) => filters ? ["chat", "reports", filters] : ["chat", "reports"],
   announcements: (params = {}) => ["announcements", params],
   announcement: (id) => ["announcements", "detail", id],
   announcementReads: (id, search = "") => ["announcements", "reads", id, search],

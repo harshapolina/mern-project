@@ -30,6 +30,87 @@ import {
   sendMessage,
   unreadTotal,
 } from "../services/conversationService.js";
+import {
+  blockUser,
+  createReport,
+  listBlocks,
+  listReports,
+  readReportAttachment,
+  reviewReport,
+  unblockUser,
+} from "../services/chatModerationService.js";
+
+function sendFile(res, file) {
+  const inline = String(file.mimeType || "").startsWith("image/");
+  res.set("Content-Type", file.mimeType);
+  res.set("Content-Length", String(file.body.length));
+  res.set("X-Content-Type-Options", "nosniff");
+  res.set("Cache-Control", "private, no-store");
+  res.set("Content-Disposition", contentDisposition(file.fileName, inline));
+  res.status(200).end(file.body);
+}
+
+export async function getBlocks(req, res, next) {
+  try {
+    const people = await listBlocks(req);
+    res.json({ success: true, people });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function postBlock(req, res, next) {
+  try {
+    const result = await blockUser(req);
+    res.json({ success: true, ...result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function deleteBlock(req, res, next) {
+  try {
+    const result = await unblockUser(req, req.params.userId);
+    res.json({ success: true, ...result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function postReport(req, res, next) {
+  try {
+    const report = await createReport(req);
+    res.status(201).json({ success: true, report });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getReports(req, res, next) {
+  try {
+    const page = await listReports(req);
+    res.json({ success: true, ...page });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function patchReport(req, res, next) {
+  try {
+    const report = await reviewReport(req, req.params.reportId);
+    res.json({ success: true, report });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getReportAttachment(req, res, next) {
+  try {
+    sendFile(res, await readReportAttachment(req, req.params.reportId, req.params.fileId));
+  } catch (error) {
+    next(error);
+  }
+}
 
 export async function getDirectory(req, res, next) {
   try {
@@ -254,14 +335,7 @@ export async function deleteAttachment(req, res, next) {
 
 export async function getMessageAttachment(req, res, next) {
   try {
-    const file = await readMessageAttachment(req, req.params.id, req.params.messageId, req.params.fileId);
-    const inline = String(file.mimeType || "").startsWith("image/");
-    res.set("Content-Type", file.mimeType);
-    res.set("Content-Length", String(file.body.length));
-    res.set("X-Content-Type-Options", "nosniff");
-    res.set("Cache-Control", "private, no-store");
-    res.set("Content-Disposition", contentDisposition(file.fileName, inline));
-    res.status(200).end(file.body);
+    sendFile(res, await readMessageAttachment(req, req.params.id, req.params.messageId, req.params.fileId));
   } catch (error) {
     next(error);
   }

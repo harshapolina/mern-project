@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Copy, CornerUpLeft, MoreVertical, Paperclip, Send, Trash2, X } from "lucide-react";
+import { ArrowLeft, Ban, Copy, CornerUpLeft, Flag, MoreVertical, Paperclip, Search, Send, Trash2, X } from "lucide-react";
 import ProfileAvatar from "../../components/ProfileAvatar";
 import Modal from "../../components/Modal";
 import ConfirmDialog from "../../components/ConfirmDialog";
@@ -10,6 +10,7 @@ import { useToast } from "../../components/Toast";
 import { useAuth } from "../../app/AuthContext";
 import { chatKeys, useChatMessagesQuery, useConversationsQuery, refreshChat } from "../../hooks/useChatQueries";
 import api from "../../services/api";
+import { BlockDialog, ReportDialog, useUnblock } from "./ChatSafety";
 import "./messages.css";
 
 const ATTACHMENT_ACCEPT = ".png,.jpg,.jpeg,.webp,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt";
@@ -91,6 +92,10 @@ export default function ConversationPage({ basePath }) {
   const [threadSearch, setThreadSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [openedMeta, setOpenedMeta] = useState(null);
+  const [chatMenuOpen, setChatMenuOpen] = useState(false);
+  const [reportTarget, setReportTarget] = useState(null);
+  const [blockTarget, setBlockTarget] = useState(null);
+  const unblock = useUnblock();
 
   const scrollRef = useRef(null);
   const bottomRef = useRef(null);
@@ -134,19 +139,19 @@ export default function ConversationPage({ basePath }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!conversationId) return undefined;
-    let active = true;
-    api
-      .get(`/conversations/${conversationId}`)
-      .then((res) => {
-        if (active) setOpenedMeta(res.data?.conversation || null);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
+  const refreshMeta = useCallback(async () => {
+    if (!conversationId) return;
+    try {
+      const res = await api.get(`/conversations/${conversationId}`);
+      if (conversationIdRef.current === conversationId) setOpenedMeta(res.data?.conversation || null);
+    } catch {
+      /* the message list shows its own load error */
+    }
   }, [conversationId]);
+
+  useEffect(() => {
+    refreshMeta();
+  }, [refreshMeta]);
 
   const liveMessages = messagesQuery.data?.messages || [];
   const latestId = liveMessages.length ? liveMessages[liveMessages.length - 1].id : "";
@@ -204,6 +209,16 @@ export default function ConversationPage({ basePath }) {
     conversation?.type === "GROUP" || openedMeta?.type === "GROUP"
       ? `${conversation?.memberCount || openedMeta?.memberCount || ""} members`.trim()
       : "Company chat";
+
+  const isGroup = (conversation || openedMeta)?.type === "GROUP";
+  const peerId = (openedMeta || conversation)?.peer?.userId;
+  const peer = !isGroup && peerId ? { userId: peerId, name: title } : null;
+  const messagingStopped = openedMeta?.canMessage === false;
+
+  const unblockPeer = async () => {
+    setChatMenuOpen(false);
+    if (await unblock(peer)) await refreshMeta();
+  };
 
   const loadOlder = async () => {
     if (loadingOlder || !hasOlder) return;
@@ -298,6 +313,7 @@ export default function ConversationPage({ basePath }) {
       await refreshChat(queryClient, conversationId);
     } catch (err) {
       toast.push(err.response?.data?.message || "Message could not be sent.");
+      if (err.response?.data?.code === "CHAT_BLOCKED") await refreshMeta();
     } finally {
       setSending(false);
     }
@@ -385,6 +401,9 @@ export default function ConversationPage({ basePath }) {
   }
 
   let lastDay = "";
+  const menuSender = menuMessage && String(menuMessage.senderUserId) !== myId
+    ? { userId: menuMessage.senderUserId, name: menuMessage.senderName || "this person" }
+    : null;
 
   return (
     <div className="msg-thread-page">
@@ -402,8 +421,8 @@ export default function ConversationPage({ basePath }) {
         <button
           type="button"
           className="icon-btn"
-          aria-label="Search in conversation"
-          onClick={() => setSearchOpen((v) => !v)}
+          aria-label="Chat options"
+          onClick={() => setChatMenuOpen(true)}
         >
           <MoreVertical size={20} />
         </button>
@@ -488,6 +507,14 @@ export default function ConversationPage({ basePath }) {
         <div ref={bottomRef} />
       </div>
 
+      {messagingStopped ? (
+        <div className="msg-composer msg-blocked-note">
+          <p>{openedMeta.blockedByMe ? `You blocked ${title}.` : "You can't message this person right now."}</p>
+          {openedMeta.blockedByMe ? (
+            <button type="button" className="btn-secondary" onClick={unblockPeer}>Unblock</button>
+          ) : null}
+        </div>
+      ) : (
       <div className="msg-composer">
         {replyTo ? (
           <div className="msg-composer-reply">
@@ -552,6 +579,54 @@ export default function ConversationPage({ basePath }) {
           </button>
         </div>
       </div>
+      )}
+
+      <Modal open={chatMenuOpen} onClose={() => setChatMenuOpen(false)} title={title} size="sm">
+        <div className="msg-action-sheet">
+          <button
+            type="button"
+            onClick={() => {
+              setSearchOpen((v) => !v);
+              setChatMenuOpen(false);
+            }}
+          >
+            <Search size={16} style={{ marginRight: 8, verticalAlign: "-2px" }} />
+            {searchOpen ? "Close search" : "Search in conversation"}
+          </button>
+          {peer ? (
+            <button
+              type="button"
+              className="is-danger"
+              onClick={() => {
+                setReportTarget({ kind: "USER", ...peer });
+                setChatMenuOpen(false);
+              }}
+            >
+              <Flag size={16} style={{ marginRight: 8, verticalAlign: "-2px" }} />
+              Report {peer.name}
+            </button>
+          ) : null}
+          {peer && openedMeta?.blockedByMe ? (
+            <button type="button" onClick={unblockPeer}>
+              <Ban size={16} style={{ marginRight: 8, verticalAlign: "-2px" }} />
+              Unblock {peer.name}
+            </button>
+          ) : null}
+          {peer && !openedMeta?.blockedByMe ? (
+            <button
+              type="button"
+              className="is-danger"
+              onClick={() => {
+                setBlockTarget(peer);
+                setChatMenuOpen(false);
+              }}
+            >
+              <Ban size={16} style={{ marginRight: 8, verticalAlign: "-2px" }} />
+              Block {peer.name}
+            </button>
+          ) : null}
+        </div>
+      </Modal>
 
       <Modal open={Boolean(menuMessage)} onClose={() => setMenuMessage(null)} title="Message" size="sm">
         <div className="msg-action-sheet">
@@ -582,6 +657,45 @@ export default function ConversationPage({ basePath }) {
               Delete
             </button>
           ) : null}
+          {menuSender ? (
+            <button
+              type="button"
+              className="is-danger"
+              onClick={() => {
+                setReportTarget({ kind: "MESSAGE", messageId: menuMessage.id, name: menuSender.name });
+                setMenuMessage(null);
+              }}
+            >
+              <Flag size={16} style={{ marginRight: 8, verticalAlign: "-2px" }} />
+              Report message
+            </button>
+          ) : null}
+          {menuSender && isGroup ? (
+            <>
+              <button
+                type="button"
+                className="is-danger"
+                onClick={() => {
+                  setReportTarget({ kind: "USER", ...menuSender });
+                  setMenuMessage(null);
+                }}
+              >
+                <Flag size={16} style={{ marginRight: 8, verticalAlign: "-2px" }} />
+                Report {menuSender.name}
+              </button>
+              <button
+                type="button"
+                className="is-danger"
+                onClick={() => {
+                  setBlockTarget(menuSender);
+                  setMenuMessage(null);
+                }}
+              >
+                <Ban size={16} style={{ marginRight: 8, verticalAlign: "-2px" }} />
+                Block {menuSender.name}
+              </button>
+            </>
+          ) : null}
         </div>
       </Modal>
 
@@ -594,6 +708,8 @@ export default function ConversationPage({ basePath }) {
         onClose={() => setDeleteTarget(null)}
         onConfirm={deleteMessage}
       />
+      <ReportDialog target={reportTarget} onClose={() => setReportTarget(null)} />
+      <BlockDialog person={blockTarget} onClose={() => setBlockTarget(null)} onBlocked={refreshMeta} />
     </div>
   );
 }

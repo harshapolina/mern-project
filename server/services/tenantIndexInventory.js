@@ -7,7 +7,7 @@
  */
 
 /** Bump when required inventory set or verification semantics change. */
-export const TENANT_INDEX_SCHEMA_VERSION = 5;
+export const TENANT_INDEX_SCHEMA_VERSION = 6;
 
 /**
  * Serialize an index key preserving Mongo/Mongoose field order (do not sort).
@@ -287,6 +287,8 @@ export async function getRequiredIndexModelSpecs() {
   const { getConversationMemberModel } = await import("../models/ConversationMember.js");
   const { getMessageModel } = await import("../models/Message.js");
   const { getChatFileModel } = await import("../models/ChatFile.js");
+  const { getChatBlockModel } = await import("../models/ChatBlock.js");
+  const { getChatReportModel } = await import("../models/ChatReport.js");
   const { getAnnouncementModel } = await import("../models/Announcement.js");
   const { getAnnouncementReadModel } = await import("../models/AnnouncementRead.js");
 
@@ -345,6 +347,8 @@ export async function getRequiredIndexModelSpecs() {
     { id: "conversationMembers", label: "ConversationMember", getModel: getConversationMemberModel },
     { id: "messages", label: "Message", getModel: getMessageModel },
     { id: "chat_files", label: "ChatFile", getModel: getChatFileModel },
+    { id: "chat_blocks", label: "ChatBlock", getModel: getChatBlockModel },
+    { id: "chat_reports", label: "ChatReport", getModel: getChatReportModel },
     { id: "announcements", label: "Announcement", getModel: getAnnouncementModel },
     { id: "announcementReads", label: "AnnouncementRead", getModel: getAnnouncementReadModel },
   ];

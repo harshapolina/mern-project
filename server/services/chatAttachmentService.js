@@ -9,6 +9,7 @@ import {
   putChatFile,
 } from "./chatGridFsStorageService.js";
 import { HttpError } from "../utils/httpError.js";
+import { assertConversationNotBlocked } from "./chatBlockService.js";
 import { isStrictObjectId } from "./reportingManagerService.js";
 
 const DEFAULT_MAX_BYTES = 3 * 1024 * 1024;
@@ -223,6 +224,7 @@ export async function uploadConversationFile(req, conversationId) {
   }
 
   await requireActiveMember(models, conversationId, user._id);
+  await assertConversationNotBlocked(models, conversationId, user._id);
   const inspected = inspectAttachment(req.body?.fileName, req.body?.fileData);
   const { maxCount, maxBytes } = attachmentLimits();
   const pending = await models.ChatFile.countDocuments({
@@ -345,6 +347,8 @@ export async function linkMessageAttachments(models, message, userId) {
 }
 
 export async function releaseMessageAttachments(models, message) {
+  // Reported files are kept so HR can still review them after the sender deletes the message.
+  if (message.attachments?.length && (await models.ChatReport.exists({ messageId: message._id }))) return;
   for (const file of message.attachments || []) {
     if (!file?.storageKey) continue;
     const shared = await models.Message.countDocuments({
@@ -380,6 +384,10 @@ export async function readMessageAttachment(req, conversationId, messageId, file
   }).lean();
   if (!message) throw new HttpError(404, "File not found");
   const attachment = (message.attachments || []).find((file) => String(file.fileId) === String(fileId));
+  return readStoredAttachment(models, attachment);
+}
+
+export async function readStoredAttachment(models, attachment) {
   if (!attachment?.storageKey) throw new HttpError(404, "File not found");
   const gridId = chatFileIdFromStorageKey(attachment.storageKey);
   if (!gridId) {
