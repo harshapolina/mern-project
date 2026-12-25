@@ -5,6 +5,9 @@ dotenv.config();
 
 import { createApp } from "../app.js";
 import { connectCentralDB } from "../config/db.js";
+import { ensureProductionClientUrl } from "../utils/clientUrl.js";
+
+ensureProductionClientUrl();
 
 // Cache the Express app and initialization promise across warm invocations.
 let cachedApp = null;
