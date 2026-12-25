@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
+    "dev:local": "node scripts/devLocal.js",
     "test": "node --import ./tests/mongoMemoryEnv.js --test --test-concurrency=1 tests/*.test.js",
     "seed:auth": "node scripts/seedAuth.js",
     "bootstrap:platform-admin": "node scripts/bootstrapPlatformAdmin.js",
