@@ -2734,6 +2734,18 @@
   gap: 8px;
 }
 
+@media (max-width: 640px) {
+  .lm-absences-card .lm-side-title-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .lm-absences-controls {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
+
 .lm-absences-month {
   min-width: 120px;
   text-align: center;

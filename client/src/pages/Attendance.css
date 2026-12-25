@@ -771,6 +771,9 @@
   .att-time-side.punch-out {
     text-align: left;
   }
+  .att-duration-badge {
+    grid-column: auto;
+  }
 }
 
 /* ==========================================================================
@@ -870,5 +873,32 @@
 
   .att-records-card > table.data-table.att-desktop-table {
     display: none;
+  }
+}
+
+.lt-on-duty-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.lt-on-duty-state {
+  justify-self: end;
+}
+
+@media (max-width: 640px) {
+  .lt-on-duty-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    height: auto;
+    white-space: normal;
+  }
+
+  .lt-on-duty-state {
+    justify-self: start;
   }
 }

@@ -196,10 +196,7 @@ export function validateLeaveDates(fromDate, toDate, policy, timezone = "Asia/Ko
   };
 }
 
-/**
- * Calculates working leave days between fromDate and toDate using company policy
- */
-export function calculateLeaveDays(fromDate, toDate, policy) {
+function countDays(fromDate, toDate, policy) {
   const start = parseDateOnly(fromDate);
   const end = parseDateOnly(toDate);
 
@@ -235,7 +232,21 @@ export function calculateLeaveDays(fromDate, toDate, policy) {
     current.setUTCDate(current.getUTCDate() + 1);
   }
 
-  // If a leave spans only weekend/holiday days, duration defaults to 1 or workingDays
+  return { workingDays, calendarDays };
+}
+
+/** Working days between two dates (inclusive), without weekends and holidays. Can be 0. */
+export function countWorkingDays(fromDate, toDate, policy) {
+  return countDays(fromDate, toDate, policy).workingDays;
+}
+
+/**
+ * Calculates working leave days between fromDate and toDate using company policy
+ */
+export function calculateLeaveDays(fromDate, toDate, policy) {
+  const { workingDays, calendarDays } = countDays(fromDate, toDate, policy);
+
+  // If a leave spans only weekend/holiday days, duration defaults to calendar days
   const effectiveDays = workingDays > 0 ? workingDays : calendarDays;
 
   return { workingDays: effectiveDays, calendarDays };

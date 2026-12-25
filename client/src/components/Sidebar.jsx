@@ -408,8 +408,8 @@ export default function Sidebar({
     }
   };
 
-  const userInitial = (user?.name || user?.email || "U")[0].toUpperCase();
-  const displayName = user?.name || user?.email?.split("@")[0] || "User";
+  const userInitial = (user?.fullName || user?.name || user?.email || "U")[0].toUpperCase();
+  const displayName = user?.fullName || user?.name || user?.email?.split("@")[0] || "User";
   const displayRole =
     user?.role === "HR_ADMIN" ? "HR Admin" : user?.role === "COMPANY_ADMIN" ? "Company Admin" : "Employee";
 

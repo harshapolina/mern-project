@@ -781,8 +781,8 @@ export default function EmployeeAttendance() {
     ? new Date(attendance.today.checkOutTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     : null;
 
-  const userInitial = (user?.name || user?.email || "E")[0].toUpperCase();
-  const displayName = user?.name || user?.email?.split("@")[0] || "Employee";
+  const userInitial = (user?.fullName || user?.name || user?.email || "E")[0].toUpperCase();
+  const displayName = user?.fullName || user?.name || user?.email?.split("@")[0] || "Employee";
 
   return (
     <div className="attendance-page-container">

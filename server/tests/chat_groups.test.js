@@ -9,7 +9,7 @@ process.env.AUTH_COOKIE_NAME = "hrms_auth";
 
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { MongoMemoryReplSet } from "mongodb-memory-server";
 import request from "supertest";
 import { createApp } from "../app.js";
 import { connectCentralDB, disconnectAll, getCompanyModels } from "../config/db.js";
@@ -52,7 +52,8 @@ async function login(companyCode, email, password) {
 }
 
 before(async () => {
-  mongo = await MongoMemoryServer.create();
+  // Production runs on a replica set, where group writes use a transaction.
+  mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   process.env.MONGO_URI = mongo.getUri();
   await connectCentralDB();
   app = createApp();

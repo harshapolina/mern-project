@@ -51,7 +51,7 @@ export default function PageHeader({
             aria-label="Account"
             onClick={() => navigate(user?.role === "HR_ADMIN" ? "/admin/settings" : "/app/profile")}
           >
-            {initialsFrom(user?.name || user?.email || "U")}
+            {initialsFrom(user?.fullName || user?.name || user?.email || "U")}
           </button>
         ) : (
           <button type="button" className="icon-btn" onClick={openAsk} aria-label="Ask AI">

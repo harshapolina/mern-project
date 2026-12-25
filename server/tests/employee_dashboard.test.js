@@ -144,8 +144,11 @@ describe("Dedicated Employee Portal Dashboard API", () => {
     // Attendance data
     assert.ok(res.body.attendance);
     assert.equal(res.body.attendance.today.status, "NOT_CHECKED_IN");
-    assert.equal(res.body.attendance.summary.totalWorkingDays, 22);
-    assert.equal(res.body.attendance.summary.daysPresent, 20);
+    // Counted from this month's punches, not from the stored lifetime counter (20 of 22).
+    const { totalWorkingDays, daysPresent, attendanceRate } = res.body.attendance.summary;
+    assert.equal(daysPresent, 0);
+    assert.ok(totalWorkingDays <= 23, `month to date, got ${totalWorkingDays}`);
+    assert.equal(attendanceRate, totalWorkingDays > 0 ? 0 : 100);
 
     // Leave balance
     assert.ok(res.body.leave);

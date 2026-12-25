@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import DialogOverlay from "../components/DialogOverlay";
 import AppHeader from "../components/AppHeader";
 import SoftRefresh from "../components/SoftRefresh";
 import {
@@ -797,7 +798,7 @@ export default function AdminAssets() {
 
       {/* ADD / EDIT ASSET MODAL */}
       {showAddEditModal && (
-        <div
+        <DialogOverlay label="Asset details form" onClose={() => setShowAddEditModal(false)}
           style={{
             position: "fixed",
             top: 0,
@@ -1032,12 +1033,12 @@ export default function AdminAssets() {
               </div>
             </form>
           </div>
-        </div>
+        </DialogOverlay>
       )}
 
       {/* ASSIGN ASSET MODAL */}
       {showAssignModal && assigningAsset && (
-        <div
+        <DialogOverlay label="Assign asset" onClose={() => setShowAssignModal(false)}
           style={{
             position: "fixed",
             top: 0,
@@ -1191,12 +1192,12 @@ export default function AdminAssets() {
               </div>
             </form>
           </div>
-        </div>
+        </DialogOverlay>
       )}
 
       {/* RECORD RETURN MODAL */}
       {showReturnModal && returningAsset && (
-        <div
+        <DialogOverlay label="Return asset" onClose={() => setShowReturnModal(false)}
           style={{
             position: "fixed",
             top: 0,
@@ -1323,12 +1324,12 @@ export default function AdminAssets() {
               </div>
             </form>
           </div>
-        </div>
+        </DialogOverlay>
       )}
 
       {/* ASSET DETAILS & HISTORY MODAL */}
       {showDetailsModal && detailsAsset && (
-        <div
+        <DialogOverlay label="Asset details" onClose={() => setShowDetailsModal(false)}
           style={{
             position: "fixed",
             top: 0,
@@ -1544,7 +1545,7 @@ export default function AdminAssets() {
               </button>
             </div>
           </div>
-        </div>
+        </DialogOverlay>
       )}
     </div>
   );

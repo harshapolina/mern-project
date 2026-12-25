@@ -394,7 +394,7 @@ export default function EmployeeDashboard() {
   const daysPresent = attendance?.summary?.daysPresent ?? 0;
   const totalWorkingDays = attendance?.summary?.totalWorkingDays ?? 22;
 
-  const employeeName = employee?.preferredName || employee?.fullName || user?.name || "Colleague";
+  const employeeName = employee?.preferredName || employee?.fullName || user?.fullName || user?.name || "Colleague";
 
   return (
     <div className="emp-board-container">

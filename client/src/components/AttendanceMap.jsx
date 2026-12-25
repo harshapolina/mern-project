@@ -6,6 +6,11 @@ import { IconMapPin } from "./Icons";
 // Configure default marker icons cleanly for Vite bundler
 delete L.Icon.Default.prototype._getIconUrl;
 
+const HTML_ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+/** Leaflet popups take raw HTML, so names and departments must be escaped. */
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => HTML_ENTITIES[char]);
+
 const defaultBlueIcon = L.divIcon({
   className: "custom-leaflet-marker blue-marker",
   html: `
@@ -70,6 +75,8 @@ const activeTrackingIcon = L.divIcon({
   popupAnchor: [0, -36],
 });
 
+const markerKey = (emp) => String(emp.sessionId || emp.employeeId);
+
 export default function AttendanceMap({
   employees = [],
   filterLabel = "",
@@ -82,6 +89,7 @@ export default function AttendanceMap({
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const markersLayerRef = useRef(null);
+  const fittedKeysRef = useRef("");
 
   const [tileError, setTileError] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
@@ -132,6 +140,7 @@ export default function AttendanceMap({
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
         markersLayerRef.current = null;
+        fittedKeysRef.current = "";
       }
     };
   }, [tileUrl, attribution]);
@@ -142,10 +151,14 @@ export default function AttendanceMap({
     const markersGroup = markersLayerRef.current;
     if (!map || !markersGroup) return;
 
+    // Remember the open popup so a background refresh does not close it.
+    const openKey = markersGroup.getLayers().find((layer) => layer.isPopupOpen())?.options.markerKey;
     markersGroup.clearLayers();
 
+    // View changes are not animated: a running zoom animation would override the next one.
     if (locatableEmployees.length === 0) {
-      map.setView([20.5937, 78.9629], 4);
+      fittedKeysRef.current = "";
+      map.setView([20.5937, 78.9629], 4, { animate: false });
       return;
     }
 
@@ -166,22 +179,22 @@ export default function AttendanceMap({
       bounds.extend(latLng);
 
       const icon = isLive ? activeTrackingIcon : defaultBlueIcon;
-      const marker = L.marker(latLng, { icon });
+      const marker = L.marker(latLng, { icon, markerKey: markerKey(emp) });
 
       // Build popup content
       const popupHtml = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; line-height: 1.4; color: #18181b; min-width: 220px; padding: 2px;">
           <div style="font-weight: 700; font-size: 14.5px; margin-bottom: 2px; color: #09090b;">
-            ${emp.fullName}
+            ${escapeHtml(emp.fullName)}
           </div>
           <div style="color: #71717a; font-size: 12px; margin-bottom: 8px;">
-            ${emp.employeeCode} • ${emp.department || "General"}
+            ${escapeHtml(emp.employeeCode)} • ${escapeHtml(emp.department || "General")}
           </div>
 
           <div style="display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-bottom: 8px; background: ${
             isLive ? "#dcfce7; color: #15803d;" : emp.attendanceStatus === "CHECKED_IN" ? "#e0f2fe; color: #0369a1;" : "#f4f4f5; color: #52525b;"
           }">
-            ${isLive ? "● LIVE TRACKING ACTIVE" : emp.attendanceStatus}
+            ${isLive ? "● LIVE TRACKING ACTIVE" : escapeHtml(emp.attendanceStatus)}
           </div>
 
           ${
@@ -211,16 +224,20 @@ export default function AttendanceMap({
         </div>
       `;
 
-      marker.bindPopup(popupHtml);
+      marker.bindPopup(popupHtml, { autoPan: markerKey(emp) !== openKey });
       marker.on("click", () => {
         setSelectedEmployee(emp);
       });
 
       markersGroup.addLayer(marker);
+      if (markerKey(emp) === openKey) marker.openPopup();
     });
 
-    if (bounds.isValid()) {
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+    // Refit only when different people are shown, so polling keeps the user's zoom and position.
+    const shownKeys = locatableEmployees.map(markerKey).sort().join();
+    if (bounds.isValid() && shownKeys !== fittedKeysRef.current) {
+      fittedKeysRef.current = shownKeys;
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15, animate: false });
     }
   }, [locatableEmployees]);
 

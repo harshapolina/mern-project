@@ -283,7 +283,7 @@ export default function HrPersonPage() {
             <MoreVertical size={20} strokeWidth={1.85} />
           </button>
           <button type="button" className="hr-portal-avatar" aria-label="Account" onClick={() => notify()}>
-            {initialsFrom(user?.name || user?.email || "HR")}
+            {initialsFrom(user?.fullName || user?.name || user?.email || "HR")}
           </button>
         </div>
       </header>

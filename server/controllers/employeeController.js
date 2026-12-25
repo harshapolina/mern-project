@@ -28,6 +28,7 @@ import { buildEmployeeDirectory } from "../services/employeeDirectoryService.js"
 import {
   calculateEmployeeLeaveBalances,
   calculateLeaveDays,
+  countWorkingDays,
   getLeaveDateRestrictions,
   getOverlappingConflictDetails,
   hasOverlappingLeave,
@@ -49,6 +50,7 @@ import {
 import { buildEmployeeFilterOptions } from "../services/employeeFilterOptionsService.js";
 import { buildEmployeeProjectsOverview } from "../services/employeeProjectsOverviewService.js";
 import { buildExactCiRegex, buildPrefixCiRegex } from "../utils/searchRegex.js";
+import { buildPhoneDigitsRegex } from "../services/employeePeopleSearchService.js";
 
 async function recordAuditLog(AuditLog, req, action, targetId, changes) {
   try {
@@ -173,6 +175,7 @@ export async function getEmployees(req, res, next) {
     if (search) {
       // F58: prefix free-text search across common people fields.
       const regex = buildPrefixCiRegex(search);
+      const phoneDigits = /^[\d\s()+.-]+$/.test(search) ? buildPhoneDigitsRegex(search) : null;
       andClauses.push({
         $or: [
           { fullName: regex },
@@ -180,6 +183,7 @@ export async function getEmployees(req, res, next) {
           { employeeCode: regex },
           { email: regex },
           { phoneNumber: regex },
+          ...(phoneDigits ? [{ phoneNumber: phoneDigits }] : []),
           { "job.jobTitle": regex },
           { "job.department": regex },
           { "job.project.projectName": regex },
@@ -922,7 +926,13 @@ export async function getEmployeeDashboard(req, res, next) {
     const leaveWindowStart = new Date(todayDate);
     leaveWindowStart.setUTCFullYear(leaveWindowStart.getUTCFullYear() - 1);
 
-    const [policy, todayAttDoc, recentAttDocs, dbRequests] = await Promise.all([
+    const joiningDate = employee.job?.joiningDate
+      ? new Date(employee.job.joiningDate).toISOString().slice(0, 10)
+      : "";
+    const monthStart = `${todayStr.slice(0, 8)}01`;
+    const summaryStart = joiningDate > monthStart ? joiningDate : monthStart;
+
+    const [policy, todayAttDoc, recentAttDocs, dbRequests, daysPresent] = await Promise.all([
       getActiveCompanyHrPolicy(CompanyHrPolicy),
       Attendance
         ? Attendance.findOne({ employeeId: employee._id, date: todayStr })
@@ -949,6 +959,13 @@ export async function getEmployeeDashboard(req, res, next) {
             )
             .lean()
         : [],
+      Attendance
+        ? Attendance.countDocuments({
+            employeeId: employee._id,
+            date: { $gte: summaryStart, $lte: todayStr },
+            checkIn: { $ne: null },
+          })
+        : 0,
     ]);
 
     // Prefer Attendance collection; fall back to legacy customFields.attendanceLogs
@@ -982,8 +999,8 @@ export async function getEmployeeDashboard(req, res, next) {
       todayStatus = "ON_LEAVE";
     }
 
-    const totalWorkingDays = employee.attendance?.totalWorkingDays || 22;
-    const daysPresent = employee.attendance?.daysPresent || 0;
+    // Month to date. Someone who also worked on a day off never exceeds 100%.
+    const totalWorkingDays = Math.max(countWorkingDays(summaryStart, todayStr, policy), daysPresent);
     const attendanceRate = totalWorkingDays > 0 ? Math.min(100, Math.round((daysPresent / totalWorkingDays) * 100)) : 100;
 
     let recentAttendance = (recentAttDocs || []).map((r) => ({

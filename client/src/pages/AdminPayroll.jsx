@@ -19,6 +19,7 @@ import { useAuth } from "../context/AuthContext";
 import { hrPortalAllows } from "../utils/hrPortalAccess";
 import { AccessRestrictedInline } from "../components/AccessRestrictedNotice";
 import { useSmartBack } from "../hooks/useSmartBack";
+import DialogOverlay from "../components/DialogOverlay";
 import api from "../services/api";
 import AppHeader from "../components/AppHeader";
 import AppModal from "../components/AppModal";
@@ -1973,7 +1974,7 @@ export default function AdminPayroll() {
 
       {/* CREATE NEW PAYROLL CYCLE MODAL */}
       {showNewCycleModal && (
-        <div
+        <DialogOverlay label="New payroll cycle" onClose={() => setShowNewCycleModal(false)}
           style={{
             position: "fixed",
             top: 0,
@@ -2092,12 +2093,12 @@ export default function AdminPayroll() {
               </div>
             </form>
           </div>
-        </div>
+        </DialogOverlay>
       )}
 
       {/* RECORD CYCLE PAYMENT MODAL */}
       {showCyclePayModal && selectedCycle && (
-        <div
+        <DialogOverlay label="Record payroll payment" onClose={() => setShowCyclePayModal(false)}
           style={{
             position: "fixed",
             top: 0,
@@ -2238,14 +2239,14 @@ export default function AdminPayroll() {
               </div>
             </form>
           </div>
-        </div>
+        </DialogOverlay>
       )}
 
 
 
       {/* RECORD PAYMENT MODAL */}
       {showPayModal && (
-        <div
+        <DialogOverlay label="Record settlement payment" onClose={() => setShowPayModal(false)}
           style={{
             position: "fixed",
             top: 0,
@@ -2362,12 +2363,12 @@ export default function AdminPayroll() {
               </div>
             </form>
           </div>
-        </div>
+        </DialogOverlay>
       )}
 
       {/* PLACE ON HOLD MODAL */}
       {showHoldModal && (
-        <div
+        <DialogOverlay label="Put settlement on hold" onClose={() => setShowHoldModal(false)}
           style={{
             position: "fixed",
             top: 0,
@@ -2433,12 +2434,12 @@ export default function AdminPayroll() {
               </div>
             </form>
           </div>
-        </div>
+        </DialogOverlay>
       )}
 
       {/* PRINTABLE FINAL SETTLEMENT STATEMENT MODAL */}
       {showStatementModal && activeSettlement && (
-        <div
+        <DialogOverlay label="Settlement statement" onClose={() => setShowStatementModal(false)}
           style={{
             position: "fixed",
             top: 0,
@@ -2607,7 +2608,7 @@ export default function AdminPayroll() {
               </div>
             </div>
           </div>
-        </div>
+        </DialogOverlay>
       )}
     </main>
   );

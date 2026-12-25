@@ -1,12 +1,12 @@
 import axios from "axios";
 
 function resolveApiBaseUrl() {
-  const envUrl = import.meta?.env?.VITE_API_BASE_URL || import.meta?.env?.VITE_API_URL;
+  const envUrl = import.meta.env?.VITE_API_BASE_URL || import.meta.env?.VITE_API_URL;
   if (envUrl && typeof envUrl === "string" && envUrl.trim().length > 0) {
     const trimmed = envUrl.trim().replace(/\/+$/, "");
     return trimmed.endsWith("/api") ? trimmed : `${trimmed}/api`;
   }
-  if (import.meta?.env?.PROD) {
+  if (import.meta.env?.PROD) {
     const errorMsg =
       "CRITICAL CONFIGURATION ERROR: VITE_API_BASE_URL (or VITE_API_URL) is missing or empty in production. " +
       "Set VITE_API_BASE_URL to the backend API origin (e.g. http://localhost:5000/api).";

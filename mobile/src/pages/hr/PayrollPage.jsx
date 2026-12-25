@@ -297,7 +297,7 @@ export default function HrPayrollPage() {
           <button type="button" className="icon-btn" aria-label="Notifications" onClick={() => notify()}>
             <MoreVertical size={20} strokeWidth={1.85} />
           </button>
-          <span className="hr-portal-avatar">{initialsFrom(user?.name || user?.email || "HR")}</span>
+          <span className="hr-portal-avatar">{initialsFrom(user?.fullName || user?.name || user?.email || "HR")}</span>
         </div>
       </header>
 

@@ -114,7 +114,7 @@ export default function HrAttendancePage() {
           <h1>Attendance Records</h1>
         </div>
         <button type="button" className="hr-portal-avatar" aria-label="Account" onClick={() => notify()}>
-          {initialsFrom(user?.name || user?.email || "HR")}
+          {initialsFrom(user?.fullName || user?.name || user?.email || "HR")}
         </button>
       </header>
 

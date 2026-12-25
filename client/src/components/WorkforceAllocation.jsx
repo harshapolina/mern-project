@@ -28,11 +28,7 @@ export default function WorkforceAllocation({
         className="wf-dept-grid"
         role="list"
         aria-label="Departments"
-        style={
-          columnCount
-            ? { gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }
-            : undefined
-        }
+        style={columnCount ? { "--dept-columns": columnCount } : undefined}
       >
         {list.map((dept) => {
           const count = Number(dept.count || 0);

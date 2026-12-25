@@ -212,7 +212,8 @@ export async function createGroup(req) {
           userId: member.userId,
           joinedAt: member.joinedAt,
         })),
-        options
+        // Mongoose refuses several documents in one session without ordered: true.
+        { ...options, ordered: true }
       );
     } catch (error) {
       if (!session) {

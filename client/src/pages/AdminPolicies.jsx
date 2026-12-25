@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import DialogOverlay from "../components/DialogOverlay";
 import AppHeader from "../components/AppHeader";
 import PoliciesSettingsNav from "../components/PoliciesSettingsNav";
 import {
@@ -4674,7 +4675,7 @@ export default function AdminPolicies() {
       {/* MODAL: ADD / EDIT LEAVE TYPE                                   */}
       {/* ============================================================== */}
       {showLeaveTypeModal && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
+        <DialogOverlay label="Leave type" onClose={() => setShowLeaveTypeModal(false)} style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
           <div style={{ background: "#ffffff", borderRadius: 14, padding: 24, width: "100%", maxWidth: 460, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
               <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#09090b" }}>
@@ -4791,14 +4792,14 @@ export default function AdminPolicies() {
               </button>
             </div>
           </div>
-        </div>
+        </DialogOverlay>
       )}
 
       {/* ============================================================== */}
       {/* MODAL: ADD / EDIT HOLIDAY                                      */}
       {/* ============================================================== */}
       {showHolidayModal && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
+        <DialogOverlay label="Holiday" onClose={() => setShowHolidayModal(false)} style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
           <div style={{ background: "#ffffff", borderRadius: 14, padding: 24, width: "100%", maxWidth: 460, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
               <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#09090b" }}>
@@ -4898,14 +4899,14 @@ export default function AdminPolicies() {
               </button>
             </div>
           </div>
-        </div>
+        </DialogOverlay>
       )}
 
       {/* ============================================================== */}
       {/* MODAL: ADD / EDIT SALARY ALLOWANCE                             */}
       {/* ============================================================== */}
       {showAllowanceModal && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
+        <DialogOverlay label="Allowance" onClose={() => setShowAllowanceModal(false)} style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
           <div style={{ background: "#ffffff", borderRadius: 14, padding: 24, width: "100%", maxWidth: 460, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
               <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#09090b" }}>
@@ -5000,14 +5001,14 @@ export default function AdminPolicies() {
               </button>
             </div>
           </div>
-        </div>
+        </DialogOverlay>
       )}
 
       {/* ============================================================== */}
       {/* MODAL: ADD / EDIT PAYROLL DEDUCTION                            */}
       {/* ============================================================== */}
       {showDeductionModal && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
+        <DialogOverlay label="Deduction" onClose={() => setShowDeductionModal(false)} style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
           <div style={{ background: "#ffffff", borderRadius: 14, padding: 24, width: "100%", maxWidth: 460, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
               <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#09090b" }}>
@@ -5089,14 +5090,14 @@ export default function AdminPolicies() {
               </button>
             </div>
           </div>
-        </div>
+        </DialogOverlay>
       )}
 
       {/* ============================================================== */}
       {/* MODAL: SCHEDULE NEW POLICY REVISION                            */}
       {/* ============================================================== */}
       {showNewRevisionModal && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
+        <DialogOverlay label="Schedule new policy revision" onClose={() => setShowNewRevisionModal(false)} style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}>
           <div style={{ background: "#ffffff", borderRadius: 14, padding: 24, width: "100%", maxWidth: 480, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
               <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#09090b" }}>
@@ -5146,14 +5147,14 @@ export default function AdminPolicies() {
               </button>
             </div>
           </div>
-        </div>
+        </DialogOverlay>
       )}
 
       {/* ============================================================== */}
       {/* CONFIRMATION / ALERT MODAL                                     */}
       {/* ============================================================== */}
       {confirmDeleteModal && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.45)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100, padding: 16 }}>
+        <DialogOverlay label="Confirm delete" onClose={() => setConfirmDeleteModal(null)} style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.45)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100, padding: 16 }}>
           <div style={{ background: "#ffffff", borderRadius: 14, padding: 24, width: "100%", maxWidth: 440, boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.15)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
               <div
@@ -5221,7 +5222,7 @@ export default function AdminPolicies() {
               )}
             </div>
           </div>
-        </div>
+        </DialogOverlay>
       )}
     </div>
   );

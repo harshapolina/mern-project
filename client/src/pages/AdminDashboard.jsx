@@ -221,7 +221,7 @@ export default function AdminDashboard() {
       >
         <div className="dash-identity-main">
           <div className="page-identity-heading">
-            <h1 className="page-identity-title">{`${getGreeting()}, ${user?.name || "Admin"}`}</h1>
+            <h1 className="page-identity-title">{`${getGreeting()}, ${user?.fullName || "Admin"}`}</h1>
             <p className="page-identity-subtitle">
               {getCompanyBrandName({
                 ...(company || {}),

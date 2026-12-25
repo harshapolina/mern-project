@@ -14,7 +14,8 @@ import {
 async function getTargetEmployee(req, employeeId = null) {
   const { Employee } = req.auth.models;
   if (employeeId) {
-    const employee = await Employee.findOne({ _id: employeeId, companyId: req.auth.company._id });
+    // Employee lives in the tenant database and has no companyId field.
+    const employee = await Employee.findById(employeeId);
     if (!employee) throw new HttpError(404, "Employee not found.");
     return employee;
   }

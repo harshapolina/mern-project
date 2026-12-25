@@ -78,7 +78,7 @@ function buildContainsCiRegex(raw) {
   return new RegExp(escapeRegex(term), "i");
 }
 
-function buildPhoneDigitsRegex(raw) {
+export function buildPhoneDigitsRegex(raw) {
   const digits = digitsOnly(raw);
   if (digits.length < 3) return null;
   return new RegExp(digits.split("").map(escapeRegex).join("\\D*"));

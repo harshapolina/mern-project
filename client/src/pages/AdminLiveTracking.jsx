@@ -588,17 +588,8 @@ export default function AdminLiveTracking() {
                 <li key={String(row.id || row.sessionId || row.employeeId)}>
                   <button
                     type="button"
-                    className="btn-secondary"
+                    className="btn-secondary lt-on-duty-row"
                     onClick={() => openDrawer(row, "live")}
-                    style={{
-                      width: "100%",
-                      textAlign: "left",
-                      display: "grid",
-                      gridTemplateColumns: "minmax(0, 1.2fr) minmax(0, 1fr) auto",
-                      gap: 12,
-                      alignItems: "center",
-                      padding: "10px 12px",
-                    }}
                   >
                     <span style={{ minWidth: 0, display: "flex", alignItems: "center", gap: 10 }}>
                       <EmployeeAvatar row={row} size={36} />
@@ -625,8 +616,8 @@ export default function AdminLiveTracking() {
                       </span>
                     </span>
                     <span
+                      className="lt-on-duty-state"
                       style={{
-                        justifySelf: "end",
                         fontSize: 11.5,
                         fontWeight: 700,
                         padding: "3px 8px",
