@@ -125,6 +125,7 @@ export default function LoginPage() {
               autoComplete="username"
               required
             />
+            {fieldErrors.email ? <span className="caption">{fieldErrors.email}</span> : null}
           </label>
           <label>
             Password
@@ -144,6 +145,7 @@ export default function LoginPage() {
                 {showPassword ? "Hide" : "Show"}
               </button>
             </div>
+            {fieldErrors.password ? <span className="caption">{fieldErrors.password}</span> : null}
           </label>
           <button type="submit" className="btn-primary" disabled={submitting}>
             {submitting ? "Signing in..." : "Sign In"}

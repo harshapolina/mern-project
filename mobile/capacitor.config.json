@@ -1,5 +1,5 @@
 {
-  "appId": "com.hrms.app",
+  "appId": "com.harshapolina.hrms",
   "appName": "HRMS",
   "webDir": "dist",
   "server": {

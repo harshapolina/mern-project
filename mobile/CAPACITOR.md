@@ -4,7 +4,7 @@
 
 Edit `capacitor.config.json`:
 
-- `appId` — currently `com.hrms.app` (temporary). Replace with your Play Store ID, e.g. `com.yourcompany.hrms`.
+- `appId` — `com.harshapolina.hrms`. This is the Play Store ID and must never change after the first upload.
 - `appName` — display name (`HRMS`).
 
 After changing `appId`, run:
@@ -55,6 +55,6 @@ APK path:
 
 ## Release checklist
 
-1. Change `appId` in `capacitor.config.json` (and re-sync).
+1. Raise `versionCode` in `android/app/build.gradle`.
 2. Confirm `.env.production` API URL.
-3. Build a signed release APK/AAB in Android Studio (not covered by the debug flow above).
+3. Run `gradlew bundleRelease`. The signing key is kept outside the repository (`HRMS_SIGNING_PROPERTIES`, default `../../hrms-signing/keystore.properties`).
