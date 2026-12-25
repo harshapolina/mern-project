@@ -20,6 +20,7 @@ import { EMPLOYEE_STATUSES } from "../models/Employee.js";
 import { USER_ROLES } from "../models/User.js";
 import { getAuthCookieName } from "../utils/authCookie.js";
 import { hashPassword } from "../utils/password.js";
+import { acceptedChatRules } from "./helpers/chatRules.js";
 
 const PASSWORD = "ChatPass123!";
 let mongo;
@@ -87,7 +88,7 @@ before(async () => {
       passwordHash,
       role,
       fullName: `${key[0].toUpperCase()}${key.slice(1)} Person`,
-      isActive: true,
+      isActive: true, chatRules: acceptedChatRules,
       ...extra,
     });
     if (role === USER_ROLES.EMPLOYEE) {
@@ -341,5 +342,57 @@ describe("chat report review", () => {
     assert.equal((await call("get", path, "ada")).status, 403);
     assert.equal((await call("get", path, "gus")).status, 404);
     assert.equal((await call("get", `/${chat}/messages/${message.id}/attachments/${fileId}`, "ada")).status, 404);
+  });
+});
+
+describe("chat rules", () => {
+  it("must be accepted before posting, and again when they change", async () => {
+    const chat = await openChat("ada", "ben");
+    const mine = await say("ada", chat, "Sent earlier");
+    const theirs = await say("ben", chat, "Please read this");
+    const group = await call("post", "/groups", "ada", { name: "Team", memberUserIds: [String(users.ben._id)] });
+    assert.equal(group.status, 201, group.body?.message);
+    const groupId = group.body.conversation.id;
+    const setRules = (value) => models.User.updateOne({ _id: users.ada._id }, value);
+    try {
+      for (const state of [{ $unset: { chatRules: 1 } }, { $set: { chatRules: { version: 0, acceptedAt: new Date() } } }]) {
+        await setRules(state);
+        assert.equal((await call("get", "/rules", "ada")).body.rules.accepted, false);
+        for (const [method, path, body] of [
+          ["post", `/${chat}/messages`, { body: "Not yet" }],
+          ["patch", `/${chat}/messages/${mine.id}`, { body: "Not yet" }],
+          ["post", `/${chat}/attachments`, { fileName: "a.txt", fileData: "aGVsbG8=" }],
+          ["post", "/groups", { name: "Not yet", memberUserIds: [String(users.ben._id)] }],
+          ["patch", `/${groupId}`, { name: "Not yet" }],
+        ]) {
+          const res = await call(method, path, "ada", body);
+          assert.equal(res.status, 403, `${method} ${path}`);
+          assert.equal(res.body.code, "CHAT_RULES_REQUIRED");
+        }
+      }
+      assert.equal(await models.Message.countDocuments({ body: "Not yet" }), 0);
+
+      // Reading, reporting and blocking never depend on the rules.
+      assert.equal((await call("get", `/${chat}/messages`, "ada")).body.messages.length, 2);
+      assert.equal((await reportMessage("ada", theirs.id)).status, 201);
+      assert.equal((await call("post", "/blocks", "ada", { userId: String(users.ben._id) })).status, 200);
+      assert.equal((await call("delete", `/blocks/${users.ben._id}`, "ada")).status, 200);
+
+      const { rules } = (await call("get", "/rules", "ada")).body;
+      assert.ok(rules.forbidden.length > 0);
+      for (const version of [undefined, rules.version + 1, String(rules.version)]) {
+        assert.equal((await call("post", "/rules", "ada", { version })).status, 409);
+      }
+      assert.equal((await call("post", "/rules", "ada", { version: rules.version })).status, 200);
+      const first = await models.User.findById(users.ada._id).lean();
+      assert.ok(first.chatRules.acceptedAt instanceof Date);
+      assert.equal((await call("post", "/rules", "ada", { version: rules.version })).status, 200);
+      const again = await models.User.findById(users.ada._id).lean();
+      assert.deepEqual(again.chatRules, first.chatRules, "keeps the first acceptance date");
+      assert.equal((await call("get", "/rules", "ada")).body.rules.accepted, true);
+      await say("ada", chat, "Now it works");
+    } finally {
+      await setRules({ $set: { chatRules: acceptedChatRules } });
+    }
   });
 });

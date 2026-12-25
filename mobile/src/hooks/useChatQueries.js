@@ -13,6 +13,8 @@ export const chatKeys = {
   members: (id) => ["chat", "members", id],
   unread: () => ["chat", "unread"],
   blocks: () => ["chat", "blocks"],
+  // Omit userId to invalidate for everyone.
+  rules: (userId) => (userId === undefined ? ["chat", "rules"] : ["chat", "rules", userId]),
   directory: (search) => ["chat", "directory", search],
 };
 

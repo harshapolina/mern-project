@@ -23,6 +23,7 @@ import { HR_PERMISSION_KEYS } from "../constants/hrAccessCatalog.js";
 import { getAuthCookieName } from "../utils/authCookie.js";
 import { hashPassword } from "../utils/password.js";
 import { signAuthToken } from "../utils/token.js";
+import { acceptedChatRules } from "./helpers/chatRules.js";
 
 let mongo;
 let app;
@@ -92,21 +93,21 @@ before(async () => {
     passwordHash: password,
     role: USER_ROLES.COMPANY_ADMIN,
     fullName: "Casey Admin",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   ada = await User.create({
     email: "ada@acme-announcements.test",
     passwordHash: password,
     role: USER_ROLES.EMPLOYEE,
     fullName: "Ada Stone",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   ben = await User.create({
     email: "ben@acme-announcements.test",
     passwordHash: password,
     role: USER_ROLES.EMPLOYEE,
     fullName: "Ben Cole",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   const adaEmp = await Employee.create({
     employeeCode: "ADA-1",
@@ -133,7 +134,7 @@ before(async () => {
     passwordHash: password,
     role: USER_ROLES.HR_ADMIN,
     fullName: "Harper Reid",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
     hrAccess: hrAccess(["announcements.publish"], { mode: "COMPANY", departmentIds: [], employeeIds: [] }),
   });
   await User.create({
@@ -141,7 +142,7 @@ before(async () => {
     passwordHash: password,
     role: USER_ROLES.HR_ADMIN,
     fullName: "Indigo Scope",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
     hrAccess: hrAccess(["announcements.publish"], { mode: "CUSTOM", departmentIds: [engineering._id], employeeIds: [] }),
   });
   await User.create({
@@ -149,7 +150,7 @@ before(async () => {
     passwordHash: password,
     role: USER_ROLES.HR_ADMIN,
     fullName: "Noah Limited",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
     hrAccess: hrAccess(["people.view"], { mode: "COMPANY", departmentIds: [], employeeIds: [] }),
   });
   const inactive = await User.create({
@@ -157,14 +158,14 @@ before(async () => {
     passwordHash: password,
     role: USER_ROLES.EMPLOYEE,
     fullName: "Inactive User",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   const formerUser = await User.create({
     email: "former@acme-announcements.test",
     passwordHash: password,
     role: USER_ROLES.EMPLOYEE,
     fullName: "Former Employee",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   const former = await Employee.create({
     employeeCode: "OLD-1",
@@ -180,7 +181,7 @@ before(async () => {
     email: "candidate@acme-announcements.test",
     role: USER_ROLES.CANDIDATE,
     fullName: "Candidate User",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   const { User: GlobexUser } = await getCompanyModels(globex);
   await GlobexUser.create({
@@ -188,7 +189,7 @@ before(async () => {
     passwordHash: password,
     role: USER_ROLES.EMPLOYEE,
     fullName: "Gia North",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
 
   adminCookie = await login("acme-announcements", "admin@acme-announcements.test");

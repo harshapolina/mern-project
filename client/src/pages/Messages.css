@@ -1450,3 +1450,27 @@ img.msg-avatar {
 .msg-page > .msg-banner {
   margin-bottom: 12px;
 }
+
+.msg-rules-note {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.msg-rules-note p {
+  margin: 0;
+}
+
+.msg-rules p,
+.msg-rules ul {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.msg-rules ul {
+  padding-left: 20px;
+}
+
+.msg-rules li + li {
+  margin-top: 6px;
+}

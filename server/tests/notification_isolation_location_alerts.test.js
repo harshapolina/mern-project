@@ -19,6 +19,7 @@ import { DEFAULT_HR_POLICY } from "../models/CompanyHrPolicy.js";
 import { NOTIFICATION_TYPES } from "../models/Notification.js";
 import { hashPassword } from "../utils/password.js";
 import { notificationVisibilityFilter } from "../utils/notificationVisibility.js";
+import { acceptedChatRules } from "./helpers/chatRules.js";
 
 let mongoServer;
 let app;
@@ -80,19 +81,19 @@ before(async () => {
     email: "hr@acme-notif.test",
     passwordHash,
     role: "HR_ADMIN",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   userA = await models.User.create({
     email: "emp-a@acme-notif.test",
     passwordHash,
     role: "EMPLOYEE",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   userB = await models.User.create({
     email: "emp-b@acme-notif.test",
     passwordHash,
     role: "EMPLOYEE",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   empA = await models.Employee.create({
     companyId: acme._id,
@@ -156,7 +157,7 @@ before(async () => {
     email: "emp@globex-notif.test",
     passwordHash,
     role: "EMPLOYEE",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   globexEmp = await globexModels.Employee.create({
     companyId: globex._id,

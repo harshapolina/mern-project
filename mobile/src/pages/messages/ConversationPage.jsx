@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Ban, Copy, CornerUpLeft, Flag, MoreVertical, Paperclip, Search, Send, Trash2, X } from "lucide-react";
+import { ArrowLeft, Ban, Copy, CornerUpLeft, Flag, ListChecks, MoreVertical, Paperclip, Search, Send, Trash2, X } from "lucide-react";
 import ProfileAvatar from "../../components/ProfileAvatar";
 import Modal from "../../components/Modal";
 import ConfirmDialog from "../../components/ConfirmDialog";
@@ -10,6 +10,7 @@ import { useToast } from "../../components/Toast";
 import { useAuth } from "../../app/AuthContext";
 import { chatKeys, useChatMessagesQuery, useConversationsQuery, refreshChat } from "../../hooks/useChatQueries";
 import api from "../../services/api";
+import { ChatRulesModal, useChatRules } from "./ChatRules";
 import { BlockDialog, ReportDialog, useUnblock } from "./ChatSafety";
 import "./messages.css";
 
@@ -95,6 +96,8 @@ export default function ConversationPage({ basePath }) {
   const [chatMenuOpen, setChatMenuOpen] = useState(false);
   const [reportTarget, setReportTarget] = useState(null);
   const [blockTarget, setBlockTarget] = useState(null);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const rulesQuery = useChatRules();
   const unblock = useUnblock();
 
   const scrollRef = useRef(null);
@@ -314,6 +317,7 @@ export default function ConversationPage({ basePath }) {
     } catch (err) {
       toast.push(err.response?.data?.message || "Message could not be sent.");
       if (err.response?.data?.code === "CHAT_BLOCKED") await refreshMeta();
+      if (err.response?.data?.code === "CHAT_RULES_REQUIRED") await rulesQuery.refetch();
     } finally {
       setSending(false);
     }
@@ -514,6 +518,11 @@ export default function ConversationPage({ basePath }) {
             <button type="button" className="btn-secondary" onClick={unblockPeer}>Unblock</button>
           ) : null}
         </div>
+      ) : rulesQuery.data?.accepted === false ? (
+        <div className="msg-composer msg-blocked-note">
+          <p>Accept the chat rules to send messages.</p>
+          <button type="button" className="btn-primary" onClick={() => setRulesOpen(true)}>Read rules</button>
+        </div>
       ) : (
       <div className="msg-composer">
         {replyTo ? (
@@ -592,6 +601,16 @@ export default function ConversationPage({ basePath }) {
           >
             <Search size={16} style={{ marginRight: 8, verticalAlign: "-2px" }} />
             {searchOpen ? "Close search" : "Search in conversation"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRulesOpen(true);
+              setChatMenuOpen(false);
+            }}
+          >
+            <ListChecks size={16} style={{ marginRight: 8, verticalAlign: "-2px" }} />
+            Chat rules
           </button>
           {peer ? (
             <button
@@ -708,6 +727,7 @@ export default function ConversationPage({ basePath }) {
         onClose={() => setDeleteTarget(null)}
         onConfirm={deleteMessage}
       />
+      <ChatRulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
       <ReportDialog target={reportTarget} onClose={() => setReportTarget(null)} />
       <BlockDialog person={blockTarget} onClose={() => setBlockTarget(null)} onBlocked={refreshMeta} />
     </div>

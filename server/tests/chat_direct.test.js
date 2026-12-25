@@ -20,6 +20,7 @@ import { USER_ROLES } from "../models/User.js";
 import { getAuthCookieName } from "../utils/authCookie.js";
 import { hashPassword } from "../utils/password.js";
 import { signAuthToken } from "../utils/token.js";
+import { acceptedChatRules } from "./helpers/chatRules.js";
 
 let mongo;
 let app;
@@ -72,41 +73,41 @@ before(async () => {
     passwordHash: password,
     role: USER_ROLES.COMPANY_ADMIN,
     fullName: "Casey Admin",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   ada = await User.create({
     email: "ada@acme-chat.test",
     passwordHash: password,
     role: USER_ROLES.EMPLOYEE,
     fullName: "Ada Stone",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   ben = await User.create({
     email: "ben@acme-chat.test",
     passwordHash: password,
     role: USER_ROLES.EMPLOYEE,
     fullName: "Ben Cole",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   cara = await User.create({
     email: "cara@acme-chat.test",
     passwordHash: password,
     role: USER_ROLES.EMPLOYEE,
     fullName: "Cara Diaz",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   const inactive = await User.create({
     email: "inactive@acme-chat.test",
     passwordHash: password,
     role: USER_ROLES.EMPLOYEE,
     fullName: "Inactive User",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
   await User.create({
     email: "candidate@acme-chat.test",
     role: USER_ROLES.CANDIDATE,
     fullName: "Candidate User",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
 
   const adaEmp = await Employee.create({
@@ -136,7 +137,7 @@ before(async () => {
     passwordHash: password,
     role: USER_ROLES.EMPLOYEE,
     fullName: "Gia North",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
   });
 
   adaCookie = await login("acme-chat", "ada@acme-chat.test", "ChatPass123!");

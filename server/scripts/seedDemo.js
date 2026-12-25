@@ -350,6 +350,10 @@ async function seedThroughApi(baseUrl, employees) {
     title: "Field teams: share your location", body: "Start location sharing when you begin a client visit.", priority: "NORMAL", audience: "COMPANY", publish: true,
   }));
   await attempt("messages", async () => {
+    for (const person of [aarav, diya, hr]) {
+      const { rules } = await person("GET", "/conversations/rules");
+      await person("POST", "/conversations/rules", { version: rules.version });
+    }
     const { conversation } = await aarav("POST", "/conversations", { participantUserId: String(employees[1].userId) });
     const path = `/conversations/${conversation.id || conversation._id}/messages`;
     await aarav("POST", path, { body: "Hi Diya, the login screen is ready for review." });

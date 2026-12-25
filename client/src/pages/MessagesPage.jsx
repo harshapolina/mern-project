@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ImagePlus, Info, MessageSquarePlus, MoreHorizontal, Paperclip, Search, Send, Users, X } from "lucide-react";
 import AnnouncementsPane from "../components/chat/AnnouncementsPane";
+import { ChatRulesModal, useChatRules } from "../components/chat/ChatRules";
 import MessageSearch from "../components/chat/MessageSearch";
 import MessageAttachments, { formatAttachmentSize } from "../components/chat/MessageAttachments";
 import AppHeader from "../components/AppHeader";
@@ -146,6 +147,9 @@ export default function MessagesPage() {
   const [groupOpen, setGroupOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [opened, setOpened] = useState(null);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const rulesQuery = useChatRules();
+  const mustAcceptRules = rulesQuery.data?.accepted === false;
   const [error, setError] = useState("");
   const [older, setOlder] = useState([]);
   const [contextWindow, setContextWindow] = useState(null);
@@ -499,6 +503,7 @@ export default function MessagesPage() {
       await refreshChat(queryClient, selectedId);
     } catch (err) {
       setError(apiMessage(err, "The message could not be sent."));
+      if (err.response?.data?.code === "CHAT_RULES_REQUIRED") await rulesQuery.refetch();
     } finally {
       setSending(false);
     }
@@ -589,6 +594,7 @@ export default function MessagesPage() {
   return (
     <main className="container-wide msg-page">
       <AppHeader title="Messages" subtitle="Talk with people in your company.">
+        <button type="button" className="btn-secondary" onClick={() => setRulesOpen(true)}>Chat rules</button>
         {canReviewReports ? (
           <Link className="btn-secondary" to="/admin/messages/reports">
             Chat reports{openReports ? ` (${openReports})` : ""}
@@ -634,7 +640,7 @@ export default function MessagesPage() {
                   <MessageSquarePlus size={16} aria-hidden="true" />
                   New message
                 </button>
-                <button type="button" className="btn-secondary" onClick={() => { setError(""); setGroupOpen(true); }}>
+                <button type="button" className="btn-secondary" onClick={() => { setError(""); if (mustAcceptRules) setRulesOpen(true); else setGroupOpen(true); }}>
                   <Users size={16} aria-hidden="true" />
                   New group
                 </button>
@@ -812,6 +818,12 @@ export default function MessagesPage() {
                     </button>
                   ) : null}
                 </div>
+                {mustAcceptRules ? (
+                  <div className="msg-composer msg-rules-note">
+                    <p>Accept the chat rules to send messages.</p>
+                    <button type="button" className="btn-primary" onClick={() => setRulesOpen(true)}>Read rules</button>
+                  </div>
+                ) : (
                 <form
                   className="msg-composer"
                   onSubmit={(event) => {
@@ -916,6 +928,7 @@ export default function MessagesPage() {
                     </button>
                   </div>
                 </form>
+                )}
               </>
             )}
           </section>
@@ -936,6 +949,7 @@ export default function MessagesPage() {
       >
         <p>This message will be removed for everyone in the conversation. Replies will stay, without the original text.</p>
       </AppModal>
+      <ChatRulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
       <DirectoryDialog
         open={directoryOpen}
         query={directoryQuery}

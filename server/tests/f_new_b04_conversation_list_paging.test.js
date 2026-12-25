@@ -19,6 +19,7 @@ import { EMPLOYEE_STATUSES } from "../models/Employee.js";
 import { USER_ROLES } from "../models/User.js";
 import { getAuthCookieName } from "../utils/authCookie.js";
 import { hashPassword } from "../utils/password.js";
+import { acceptedChatRules } from "./helpers/chatRules.js";
 
 function cookieFrom(response) {
   const cookies = response.headers["set-cookie"] || [];
@@ -56,7 +57,7 @@ before(async () => {
     passwordHash,
     role: USER_ROLES.EMPLOYEE,
     fullName: "Ada B04",
-    isActive: true,
+    isActive: true, chatRules: acceptedChatRules,
     schemaVersion: 1,
   });
   const adaEmp = await models.Employee.create({
@@ -77,7 +78,7 @@ before(async () => {
       passwordHash,
       role: USER_ROLES.EMPLOYEE,
       fullName: `Peer ${i}`,
-      isActive: true,
+      isActive: true, chatRules: acceptedChatRules,
       schemaVersion: 1,
     });
     const emp = await models.Employee.create({

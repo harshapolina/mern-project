@@ -39,6 +39,8 @@ export const qk = {
   chatDirectory: (search) => ["chat", "directory", search],
   chatUnread: () => ["chat", "unread"],
   chatReports: (filters) => filters ? ["chat", "reports", filters] : ["chat", "reports"],
+  // Omit userId to invalidate for everyone.
+  chatRules: (userId) => (userId === undefined ? ["chat", "rules"] : ["chat", "rules", userId]),
   announcements: (params = {}) => ["announcements", params],
   announcement: (id) => ["announcements", "detail", id],
   announcementReads: (id, search = "") => ["announcements", "reads", id, search],

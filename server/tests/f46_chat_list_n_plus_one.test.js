@@ -19,6 +19,7 @@ import { EMPLOYEE_STATUSES } from "../models/Employee.js";
 import { USER_ROLES } from "../models/User.js";
 import { getAuthCookieName } from "../utils/authCookie.js";
 import { hashPassword } from "../utils/password.js";
+import { acceptedChatRules } from "./helpers/chatRules.js";
 
 function cookieFrom(response) {
   const cookies = response.headers["set-cookie"] || [];
@@ -75,28 +76,28 @@ describe("F46 chat listConversations / unreadTotal batching", () => {
       passwordHash: password,
       role: USER_ROLES.EMPLOYEE,
       fullName: "Ada F46",
-      isActive: true,
+      isActive: true, chatRules: acceptedChatRules,
     });
     ben = await models.User.create({
       email: "ben.f46@example.com",
       passwordHash: password,
       role: USER_ROLES.EMPLOYEE,
       fullName: "Ben F46",
-      isActive: true,
+      isActive: true, chatRules: acceptedChatRules,
     });
     cara = await models.User.create({
       email: "cara.f46@example.com",
       passwordHash: password,
       role: USER_ROLES.EMPLOYEE,
       fullName: "Cara F46",
-      isActive: true,
+      isActive: true, chatRules: acceptedChatRules,
     });
     drew = await models.User.create({
       email: "drew.f46@example.com",
       passwordHash: password,
       role: USER_ROLES.EMPLOYEE,
       fullName: "Drew F46",
-      isActive: true,
+      isActive: true, chatRules: acceptedChatRules,
     });
 
     const adaEmp = await models.Employee.create({
@@ -125,7 +126,7 @@ describe("F46 chat listConversations / unreadTotal batching", () => {
       passwordHash: password,
       role: USER_ROLES.EMPLOYEE,
       fullName: "Gia F46",
-      isActive: true,
+      isActive: true, chatRules: acceptedChatRules,
     });
 
     async function login(companyCode, email) {

@@ -18,6 +18,7 @@ import Company, { COMPANY_STATUSES } from "../models/Company.js";
 import { USER_ROLES } from "../models/User.js";
 import { getAuthCookieName } from "../utils/authCookie.js";
 import { hashPassword } from "../utils/password.js";
+import { acceptedChatRules } from "./helpers/chatRules.js";
 
 let mongo;
 let app;
@@ -81,13 +82,13 @@ before(async () => {
   const password = await hashPassword("ChatPass123!");
   const { User, Message } = await getCompanyModels(acme);
   await Message.createIndexes();
-  ada = await User.create({ email: "ada@acme-search.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Ada Stone", isActive: true });
-  ben = await User.create({ email: "ben@acme-search.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Ben Cole", isActive: true });
-  cara = await User.create({ email: "cara@acme-search.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Cara Diaz", isActive: true });
-  await User.create({ email: "candidate@acme-search.test", passwordHash: password, role: USER_ROLES.CANDIDATE, fullName: "Candidate User", isActive: true });
+  ada = await User.create({ email: "ada@acme-search.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Ada Stone", isActive: true, chatRules: acceptedChatRules });
+  ben = await User.create({ email: "ben@acme-search.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Ben Cole", isActive: true, chatRules: acceptedChatRules });
+  cara = await User.create({ email: "cara@acme-search.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Cara Diaz", isActive: true, chatRules: acceptedChatRules });
+  await User.create({ email: "candidate@acme-search.test", passwordHash: password, role: USER_ROLES.CANDIDATE, fullName: "Candidate User", isActive: true, chatRules: acceptedChatRules });
   const { User: GlobexUser, Message: GlobexMessage } = await getCompanyModels(globex);
   await GlobexMessage.createIndexes();
-  await GlobexUser.create({ email: "gia@globex-search.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Gia North", isActive: true });
+  await GlobexUser.create({ email: "gia@globex-search.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Gia North", isActive: true, chatRules: acceptedChatRules });
   adaCookie = await login("acme-search", "ada@acme-search.test");
   benCookie = await login("acme-search", "ben@acme-search.test");
   caraCookie = await login("acme-search", "cara@acme-search.test");

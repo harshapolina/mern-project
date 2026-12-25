@@ -39,6 +39,7 @@ import {
   reviewReport,
   unblockUser,
 } from "../services/chatModerationService.js";
+import { acceptChatRules, getChatRules } from "../services/chatRulesService.js";
 
 function sendFile(res, file) {
   const inline = String(file.mimeType || "").startsWith("image/");
@@ -48,6 +49,19 @@ function sendFile(res, file) {
   res.set("Cache-Control", "private, no-store");
   res.set("Content-Disposition", contentDisposition(file.fileName, inline));
   res.status(200).end(file.body);
+}
+
+export function getRules(req, res) {
+  res.json({ success: true, rules: getChatRules(req) });
+}
+
+export async function postRules(req, res, next) {
+  try {
+    const result = await acceptChatRules(req);
+    res.json({ success: true, ...result });
+  } catch (error) {
+    next(error);
+  }
 }
 
 export async function getBlocks(req, res, next) {

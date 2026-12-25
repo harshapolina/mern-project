@@ -21,6 +21,7 @@ export const AUTH_USER_SELECT = [
   "name",
   "employeeId",
   "hrAccess",
+  "chatRules",
   "preferences.emailNotifications",
   "onboarding.status",
 ].join(" ");

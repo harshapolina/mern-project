@@ -22,6 +22,7 @@ import { USER_ROLES } from "../models/User.js";
 import { CHAT_ATTACHMENTS_BUCKET } from "../services/chatGridFsStorageService.js";
 import { getAuthCookieName } from "../utils/authCookie.js";
 import { hashPassword } from "../utils/password.js";
+import { acceptedChatRules } from "./helpers/chatRules.js";
 
 let mongo;
 let app;
@@ -115,12 +116,12 @@ before(async () => {
   });
   const password = await hashPassword("ChatPass123!");
   const { User } = await getCompanyModels(acme);
-  ada = await User.create({ email: "ada@acme-files.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Ada Stone", isActive: true });
-  ben = await User.create({ email: "ben@acme-files.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Ben Cole", isActive: true });
-  cara = await User.create({ email: "cara@acme-files.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Cara Diaz", isActive: true });
-  await User.create({ email: "candidate@acme-files.test", role: USER_ROLES.CANDIDATE, fullName: "Candidate User", isActive: true });
+  ada = await User.create({ email: "ada@acme-files.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Ada Stone", isActive: true, chatRules: acceptedChatRules });
+  ben = await User.create({ email: "ben@acme-files.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Ben Cole", isActive: true, chatRules: acceptedChatRules });
+  cara = await User.create({ email: "cara@acme-files.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Cara Diaz", isActive: true, chatRules: acceptedChatRules });
+  await User.create({ email: "candidate@acme-files.test", role: USER_ROLES.CANDIDATE, fullName: "Candidate User", isActive: true, chatRules: acceptedChatRules });
   const { User: GlobexUser } = await getCompanyModels(globex);
-  await GlobexUser.create({ email: "gia@globex-files.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Gia North", isActive: true });
+  await GlobexUser.create({ email: "gia@globex-files.test", passwordHash: password, role: USER_ROLES.EMPLOYEE, fullName: "Gia North", isActive: true, chatRules: acceptedChatRules });
   adaCookie = await login("acme-files", "ada@acme-files.test");
   benCookie = await login("acme-files", "ben@acme-files.test");
   caraCookie = await login("acme-files", "cara@acme-files.test");

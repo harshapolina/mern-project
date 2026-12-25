@@ -362,6 +362,11 @@ export function createUserSchema() {
         readNotificationIds: { type: [String], default: [] },
         readAllNotificationsAt: { type: Date, default: null },
       },
+      /** Chat rules this person accepted. Absent until they accept. */
+      chatRules: {
+        version: { type: Number, default: undefined },
+        acceptedAt: { type: Date, default: undefined },
+      },
       lastLoginAt: { type: Date, default: null },
       schemaVersion: { type: Number, default: 1 },
     },
