@@ -8,12 +8,12 @@ import {
 } from "../utils/accessNotice";
 
 function resolveApiBaseUrl() {
-  const envUrl = import.meta?.env?.VITE_API_URL;
+  const envUrl = import.meta.env?.VITE_API_URL;
   if (envUrl && typeof envUrl === "string" && envUrl.trim().length > 0) {
     const trimmed = envUrl.trim().replace(/\/+$/, "");
     return trimmed.endsWith("/api") ? trimmed : `${trimmed}/api`;
   }
-  if (import.meta?.env?.PROD) {
+  if (import.meta.env?.PROD) {
     const errorMsg =
       "CRITICAL CONFIGURATION ERROR: VITE_API_URL is missing or empty in production. " +
       "Production deployment requires an explicitly configured backend URL (e.g. your Vercel backend API service). " +
